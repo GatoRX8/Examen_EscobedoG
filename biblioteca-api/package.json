@@ -1,0 +1,28 @@
+{
+  "name": "biblioteca-digital-api",
+  "version": "1.0.0",
+  "description": "API para administrar una biblioteca digital - Desarrollado por Gael Ramses Escobedo Huerta",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "keywords": [
+    "api",
+    "biblioteca",
+    "rest",
+    "nodejs",
+    "express"
+  ],
+  "author": "Gael Ramses Escobedo Huerta",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "swagger-ui-express": "^5.0.0",
+    "swagger-jsdoc": "^6.2.8"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
+

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Digital API - Gael Ramses Escobedo Huerta</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .result pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+
+        .error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .version-selector {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .version-btn {
+            padding: 8px 16px;
+            margin: 0 5px;
+            background: #f0f0f0;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .version-btn.active {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Biblioteca Digital API</h1>
+        <p class="subtitle">Desarrollado por: Gael Ramses Escobedo Huerta 🍀</p>
+
+        <div class="version-selector">
+            <span style="margin-right: 10px; font-weight: 500;">Versión:</span>
+            <button class="version-btn active" onclick="setVersion('v1')">v1</button>
+            <button class="version-btn" onclick="setVersion('v2')">v2</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('libros')">📖 Libros</button>
+            <button class="tab" onclick="showTab('usuarios')">👥 Usuarios</button>
+            <button class="tab" onclick="showTab('calificaciones')">⭐ Calificaciones</button>
+            <button class="tab" onclick="showTab('recomendaciones')">🎯 Recomendaciones</button>
+        </div>
+
+        <!-- TAB: LIBROS -->
+        <div id="libros" class="tab-content active">
+            <h2>Gestión de Libros</h2>
+            <div class="grid">
+                <div>
+                    <h3>Crear Libro</h3>
+                    <form id="formCrearLibro">
+                        <div class="form-group">
+                            <label>Título *</label>
+                            <input type="text" id="libroTitulo" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Autor *</label>
+                            <input type="text" id="libroAutor" required>
+                        </div>
+                        <div class="form-group">
+                            <label>ISBN</label>
+                            <input type="text" id="libroIsbn">
+                        </div>
+                        <div class="form-group">
+                            <label>Género</label>
+                            <input type="text" id="libroGenero">
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea id="libroDescripcion"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de Publicación</label>
+                            <input type="date" id="libroFecha">
+                        </div>
+                        <button type="submit" class="btn">Crear Libro</button>
+                    </form>
+                </div>
+                <div>
+                    <h3>Consultar Libros</h3>
+                    <button class="btn" onclick="obtenerTodosLibros()">Obtener Todos los Libros</button>
+                    <div class="form-group">
+                        <label>Buscar por ID</label>
+                        <input type="number" id="libroIdBuscar" placeholder="ID del libro">
+                        <button class="btn" onclick="obtenerLibroPorId()">Buscar</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Actualizar Libro</label>
+                        <input type="number" id="libroIdActualizar" placeholder="ID del libro">
+                        <input type="text" id="libroTituloActualizar" placeholder="Nuevo título">
+                        <button class="btn" onclick="actualizarLibro()">Actualizar</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Eliminar Libro</label>
+                        <input type="number" id="libroIdEliminar" placeholder="ID del libro">
+                        <button class="btn btn-secondary" onclick="eliminarLibro()">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+            <div id="resultLibros" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- TAB: USUARIOS -->
+        <div id="usuarios" class="tab-content">
+            <h2>Gestión de Usuarios</h2>
+            <div class="grid">
+                <div>
+                    <h3>Crear Usuario</h3>
+                    <form id="formCrearUsuario">
+                        <div class="form-group">
+                            <label>Nombre *</label>
+                            <input type="text" id="usuarioNombre" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" id="usuarioEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de Nacimiento</label>
+                            <input type="date" id="usuarioFechaNac">
+                        </div>
+                        <button type="submit" class="btn">Crear Usuario</button>
+                    </form>
+                </div>
+                <div>
+                    <h3>Consultar Usuarios</h3>
+                    <button class="btn" onclick="obtenerTodosUsuarios()">Obtener Todos los Usuarios</button>
+                    <div class="form-group">
+                        <label>Buscar por ID</label>
+                        <input type="number" id="usuarioIdBuscar" placeholder="ID del usuario">
+                        <button class="btn" onclick="obtenerUsuarioPorId()">Buscar</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Actualizar Usuario</label>
+                        <input type="number" id="usuarioIdActualizar" placeholder="ID del usuario">
+                        <input type="text" id="usuarioNombreActualizar" placeholder="Nuevo nombre">
+                        <button class="btn" onclick="actualizarUsuario()">Actualizar</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Eliminar Usuario</label>
+                        <input type="number" id="usuarioIdEliminar" placeholder="ID del usuario">
+                        <button class="btn btn-secondary" onclick="eliminarUsuario()">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+            <div id="resultUsuarios" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- TAB: CALIFICACIONES -->
+        <div id="calificaciones" class="tab-content">
+            <h2>Calificar Libros</h2>
+            <div class="grid">
+                <div>
+                    <h3>Calificar un Libro</h3>
+                    <form id="formCalificar">
+                        <div class="form-group">
+                            <label>ID del Libro *</label>
+                            <input type="number" id="califLibroId" required>
+                        </div>
+                        <div class="form-group">
+                            <label>ID del Usuario *</label>
+                            <input type="number" id="califUsuarioId" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Puntuación (1-5) *</label>
+                            <select id="califPuntuacion" required>
+                                <option value="">Seleccione...</option>
+                                <option value="1">1 ⭐</option>
+                                <option value="2">2 ⭐⭐</option>
+                                <option value="3">3 ⭐⭐⭐</option>
+                                <option value="4">4 ⭐⭐⭐⭐</option>
+                                <option value="5">5 ⭐⭐⭐⭐⭐</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Comentario</label>
+                            <textarea id="califComentario" placeholder="Escribe tu opinión..."></textarea>
+                        </div>
+                        <button type="submit" class="btn">Calificar Libro</button>
+                    </form>
+                </div>
+                <div>
+                    <h3>Consultar Calificaciones</h3>
+                    <div class="form-group">
+                        <label>Calificaciones por Libro</label>
+                        <input type="number" id="califPorLibro" placeholder="ID del libro">
+                        <button class="btn" onclick="obtenerCalificacionesPorLibro()">Buscar</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Calificaciones por Usuario</label>
+                        <input type="number" id="califPorUsuario" placeholder="ID del usuario">
+                        <button class="btn" onclick="obtenerCalificacionesPorUsuario()">Buscar</button>
+                    </div>
+                </div>
+            </div>
+            <div id="resultCalificaciones" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- TAB: RECOMENDACIONES -->
+        <div id="recomendaciones" class="tab-content">
+            <h2>Recomendaciones de Libros</h2>
+            <div class="form-group">
+                <label>ID del Usuario</label>
+                <input type="number" id="recomUsuarioId" placeholder="Ingresa el ID del usuario">
+                <button class="btn" onclick="obtenerRecomendaciones()">Obtener Recomendaciones</button>
+            </div>
+            <div id="resultRecomendaciones" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentVersion = 'v1';
+        const API_BASE = '/api';
+
+        function setVersion(version) {
+            currentVersion = version;
+            document.querySelectorAll('.version-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function mostrarResultado(elementId, data, isError = false) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.style.display = 'block';
+            resultDiv.className = `result ${isError ? 'error' : 'success'}`;
+            resultDiv.innerHTML = `
+                <h3>${isError ? '❌ Error' : '✅ Resultado'}</h3>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+        }
+
+        // ========== LIBROS ==========
+        document.getElementById('formCrearLibro').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const libro = {
+                titulo: document.getElementById('libroTitulo').value,
+                autor: document.getElementById('libroAutor').value,
+                isbn: document.getElementById('libroIsbn').value,
+                genero: document.getElementById('libroGenero').value,
+                descripcion: document.getElementById('libroDescripcion').value,
+                fechaPublicacion: document.getElementById('libroFecha').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/libros`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(libro)
+                });
+                const data = await response.json();
+                mostrarResultado('resultLibros', data, !response.ok);
+                if (response.ok) document.getElementById('formCrearLibro').reset();
+            } catch (error) {
+                mostrarResultado('resultLibros', { error: error.message }, true);
+            }
+        });
+
+        async function obtenerTodosLibros() {
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/libros`);
+                const data = await response.json();
+                mostrarResultado('resultLibros', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultLibros', { error: error.message }, true);
+            }
+        }
+
+        async function obtenerLibroPorId() {
+            const id = document.getElementById('libroIdBuscar').value;
+            if (!id) return alert('Ingresa un ID');
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/libros/${id}`);
+                const data = await response.json();
+                mostrarResultado('resultLibros', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultLibros', { error: error.message }, true);
+            }
+        }
+
+        async function actualizarLibro() {
+            const id = document.getElementById('libroIdActualizar').value;
+            const titulo = document.getElementById('libroTituloActualizar').value;
+            if (!id || !titulo) return alert('Completa todos los campos');
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/libros/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ titulo })
+                });
+                const data = await response.json();
+                mostrarResultado('resultLibros', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultLibros', { error: error.message }, true);
+            }
+        }
+
+        async function eliminarLibro() {
+            const id = document.getElementById('libroIdEliminar').value;
+            if (!id) return alert('Ingresa un ID');
+            if (!confirm('¿Estás seguro de eliminar este libro?')) return;
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/libros/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                mostrarResultado('resultLibros', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultLibros', { error: error.message }, true);
+            }
+        }
+
+        // ========== USUARIOS ==========
+        document.getElementById('formCrearUsuario').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const usuario = {
+                nombre: document.getElementById('usuarioNombre').value,
+                email: document.getElementById('usuarioEmail').value,
+                fechaNacimiento: document.getElementById('usuarioFechaNac').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/usuarios`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(usuario)
+                });
+                const data = await response.json();
+                mostrarResultado('resultUsuarios', data, !response.ok);
+                if (response.ok) document.getElementById('formCrearUsuario').reset();
+            } catch (error) {
+                mostrarResultado('resultUsuarios', { error: error.message }, true);
+            }
+        });
+
+        async function obtenerTodosUsuarios() {
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/usuarios`);
+                const data = await response.json();
+                mostrarResultado('resultUsuarios', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultUsuarios', { error: error.message }, true);
+            }
+        }
+
+        async function obtenerUsuarioPorId() {
+            const id = document.getElementById('usuarioIdBuscar').value;
+            if (!id) return alert('Ingresa un ID');
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/usuarios/${id}`);
+                const data = await response.json();
+                mostrarResultado('resultUsuarios', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultUsuarios', { error: error.message }, true);
+            }
+        }
+
+        async function actualizarUsuario() {
+            const id = document.getElementById('usuarioIdActualizar').value;
+            const nombre = document.getElementById('usuarioNombreActualizar').value;
+            if (!id || !nombre) return alert('Completa todos los campos');
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/usuarios/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre })
+                });
+                const data = await response.json();
+                mostrarResultado('resultUsuarios', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultUsuarios', { error: error.message }, true);
+            }
+        }
+
+        async function eliminarUsuario() {
+            const id = document.getElementById('usuarioIdActualizar').value;
+            if (!id) return alert('Ingresa un ID');
+            if (!confirm('¿Estás seguro de eliminar este usuario?')) return;
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/usuarios/${id}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                mostrarResultado('resultUsuarios', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultUsuarios', { error: error.message }, true);
+            }
+        }
+
+        // ========== CALIFICACIONES ==========
+        document.getElementById('formCalificar').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const calificacion = {
+                libroId: parseInt(document.getElementById('califLibroId').value),
+                usuarioId: parseInt(document.getElementById('califUsuarioId').value),
+                puntuacion: parseInt(document.getElementById('califPuntuacion').value),
+                comentario: document.getElementById('califComentario').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/calificaciones`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(calificacion)
+                });
+                const data = await response.json();
+                mostrarResultado('resultCalificaciones', data, !response.ok);
+                if (response.ok) document.getElementById('formCalificar').reset();
+            } catch (error) {
+                mostrarResultado('resultCalificaciones', { error: error.message }, true);
+            }
+        });
+
+        async function obtenerCalificacionesPorLibro() {
+            const libroId = document.getElementById('califPorLibro').value;
+            if (!libroId) return alert('Ingresa un ID de libro');
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/calificaciones/libro/${libroId}`);
+                const data = await response.json();
+                mostrarResultado('resultCalificaciones', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultCalificaciones', { error: error.message }, true);
+            }
+        }
+
+        async function obtenerCalificacionesPorUsuario() {
+            const usuarioId = document.getElementById('califPorUsuario').value;
+            if (!usuarioId) return alert('Ingresa un ID de usuario');
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/calificaciones/usuario/${usuarioId}`);
+                const data = await response.json();
+                mostrarResultado('resultCalificaciones', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultCalificaciones', { error: error.message }, true);
+            }
+        }
+
+        // ========== RECOMENDACIONES ==========
+        async function obtenerRecomendaciones() {
+            const usuarioId = document.getElementById('recomUsuarioId').value;
+            if (!usuarioId) return alert('Ingresa un ID de usuario');
+            try {
+                const response = await fetch(`${API_BASE}/${currentVersion}/recomendaciones/${usuarioId}`);
+                const data = await response.json();
+                mostrarResultado('resultRecomendaciones', data, !response.ok);
+            } catch (error) {
+                mostrarResultado('resultRecomendaciones', { error: error.message }, true);
+            }
+        }
+    </script>
+</body>
+</html>
+
